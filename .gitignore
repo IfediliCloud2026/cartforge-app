@@ -59,3 +59,4 @@ src/shipping/target/
 
 !src/currency/build
 !src/flagd-ui/rel/overlays/bin
+!src/flagd-ui/assets/vendor
