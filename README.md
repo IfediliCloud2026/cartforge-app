@@ -2,7 +2,7 @@
 
 An online telescope shop made of **24 microservices** in 10+ languages. This
 repo holds the **application code**. Every push builds Docker images, pushes
-them to **Amazon ECR**, and updates the **[k8s-file](https://github.com/digitalwitchdemo/k8s-file)**
+them to **Amazon ECR**, and updates the **[cartforge-k8s-gitops](https://github.com/IfediliCloud2026/cartforge-k8s-gitops)**
 repo, which **Argo CD** deploys to the EKS cluster automatically.
 
 ```
