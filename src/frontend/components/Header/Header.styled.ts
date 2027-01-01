@@ -43,8 +43,8 @@ export const NavBarBrand = styled(Link)`
 `;
 
 export const BrandImg = styled.img.attrs({
-  src: '/images/digitalwitch-logo.svg',
-  alt: 'DigitalWitch',
+  src: '/images/cartforge-logo.svg',
+  alt: 'CartForge',
 })`
   width: 280px;
   height: auto;

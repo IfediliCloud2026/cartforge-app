@@ -6,7 +6,7 @@ them to **Amazon ECR**, and updates the **[cartforge-k8s-gitops](https://github.
 repo, which **Argo CD** deploys to the EKS cluster automatically.
 
 ```
- you push code ──► GitHub Actions ──► Amazon ECR ──► k8s-file repo ──► Argo CD ──► EKS
+ you push code ──► GitHub Actions ──► Amazon ECR ──► GitOps repo ──► Argo CD ──► EKS
  (this repo)       builds 24 images   stores images   new image tag    syncs        running shop
 ```
 
@@ -35,7 +35,7 @@ repo, which **Argo CD** deploys to the EKS cluster automatically.
 | Platform | `flagd-ui`, `load-generator`, `opamp-server`, `opensearch`, `telemetry-docs` |
 
 Databases (PostgreSQL, Valkey) and monitoring (Jaeger, Prometheus, Grafana)
-use public images, so they're only configured in `k8s-file`.
+use public images, so they're only configured in `cartforge-k8s-gitops`.
 
 ## 3. How the pipeline works
 
@@ -44,9 +44,9 @@ The workflow runs on every push to `main` that changes `src/`, `pb/` or `.env`.
 | Job | What it does |
 |---|---|
 | **build-and-push** | Builds all 24 images **in parallel** and pushes each to ECR as `ecomerce/<service>`, tagged with the **run number** (the `#N` shown in Actions, e.g. `8`) and `latest` |
-| **update-k8s-manifests** | Runs only if **all** images built. Writes the new tag into `k8s-file/kustomization.yaml` and pushes it |
+| **update-k8s-manifests** | Runs only if **all** images built. Writes the new tag into `cartforge-k8s-gitops/kustomization.yaml` and pushes it |
 
-Argo CD watches `k8s-file` and rolls out the new images within ~3 minutes.
+Argo CD watches `cartforge-k8s-gitops` and rolls out the new images within ~3 minutes.
 No manual deploy step.
 
 ## 4. One-time setup
@@ -56,18 +56,18 @@ In this repo: **Settings → Secrets and variables → Actions**
 | Type | Name | Value |
 |---|---|---|
 | Secret | `AWS_ROLE_ARN` | IAM role GitHub assumes through OIDC (needs ECR push + `ecr-public:GetAuthorizationToken`) |
-| Secret | `K8S_REPO_TOKEN` | GitHub fine-grained token, **Contents: Read and write** on `k8s-file` only |
+| Secret | `K8S_REPO_TOKEN` | GitHub fine-grained token, **Contents: Read and write** on `cartforge-k8s-gitops` only |
 | Variable | `AWS_REGION` | Region of your ECR and EKS cluster, e.g. `us-west-1` |
 
-> The images' region must match the region in `k8s-file/kustomization.yaml`,
+> The images' region must match the region in `cartforge-k8s-gitops/kustomization.yaml`,
 > otherwise pods fail with `ImagePullBackOff`.
 
 ## 5. Make a change and deploy it
 
 ```bash
 # 1. Get the code
-git clone https://github.com/digitalwitchdemo/ecommerce-final-project.git
-cd ecommerce-final-project
+git clone https://github.com/IfediliCloud2026/cartforge-app.git
+cd cartforge-app
 
 # 2. Change something, e.g. a page in src/frontend/
 # 3. Commit and push
@@ -82,9 +82,9 @@ Then follow it:
 |---|---|
 | Images building | GitHub → **Actions** → *Build and Push Images to ECR* |
 | Images in ECR | AWS Console → **ECR** → `ecomerce/<service>`; the newest tag = the run number (`#N`) |
-| Tag updated | `k8s-file` repo → new commit **"Deploy images from build #N"** |
+| Tag updated | `cartforge-k8s-gitops` repo → new commit **"Deploy images from build #N"** |
 | Deployed | Argo CD UI → app **astronomy-shop** = `Synced` / `Healthy` |
-| Live | https://shop.digitalwitch.online |
+| Live | https://shop.dili9ja.shop |
 
 **Rebuild without a code change:** Actions → *Build and Push Images to ECR* → **Run workflow**.
 
@@ -96,7 +96,7 @@ Then follow it:
 | `Hash Sum mismatch` (apt) | Ubuntu mirror was syncing | Re-run the failed job |
 | `NU1903 … vulnerability` | A .NET package has a security advisory | Upgrade the package in `src/<service>/Directory.Packages.props` |
 | `update-k8s-manifests` skipped | At least one image failed | Fix that image; the deploy only runs when all 24 succeed |
-| Push to `k8s-file` denied | `K8S_REPO_TOKEN` expired or missing | Create a new token and update the secret |
+| Push to `cartforge-k8s-gitops` denied | `K8S_REPO_TOKEN` expired or missing | Create a new token and update the secret |
 
 ## 7. Mobile app
 
@@ -109,7 +109,7 @@ docker build -f android.Dockerfile --platform=linux/amd64 --output=. .
 ```
 
 Install `reactnativeapp.apk` on a phone or emulator. In the app's **Settings**
-tab, set the server to `https://shop.digitalwitch.online`.
+tab, set the server to `https://shop.dili9ja.shop`.
 
 ## License
 
